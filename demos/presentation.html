@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>bluffhouse — deck</title>
+<style>
+  :root {
+    --bg: #1d1b19;
+    --panel: #262421;
+    --raised: #302e2b;
+    --border: #3e3c39;
+    --text: #edebe9;
+    --muted: #a29f9b;
+    --faint: #6f6c68;
+    --green: #81b64c;
+    --green-bright: #95bb4a;
+    --whisper: #a78bfa;
+    --note: #e2c044;
+    --accuse: #e36c6c;
+    --sign: #5bc0be;
+    --speech: #9db4c8;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+    cursor: default;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    padding: 7vh 9vw;
+    animation: slide-in 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .slide.on { display: flex; }
+  @keyframes slide-in {
+    from { opacity: 0; transform: translateY(14px); }
+  }
+
+  .kicker {
+    font-size: clamp(12px, 1.3vw, 16px);
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--green-bright);
+    margin-bottom: 3.2vh;
+  }
+  h1 {
+    font-size: clamp(40px, 6.2vw, 92px);
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    font-weight: 850;
+    max-width: 22ch;
+  }
+  h1 .dim { color: var(--faint); }
+  .sub {
+    margin-top: 3.4vh;
+    font-size: clamp(16px, 1.7vw, 24px);
+    line-height: 1.5;
+    color: var(--muted);
+    max-width: 56ch;
+  }
+  .sub b { color: var(--text); font-weight: 700; }
+
+  .quiet-list { margin-top: 4vh; display: flex; flex-direction: column; gap: 1.6vh; }
+  .quiet-list .row {
+    font-size: clamp(17px, 1.9vw, 26px);
+    color: var(--muted);
+    line-height: 1.45;
+    max-width: 62ch;
+  }
+  .quiet-list .row b { color: var(--text); }
+
+  .pills { margin-top: 4.5vh; display: flex; flex-wrap: wrap; gap: 12px; max-width: 980px; }
+  .pill {
+    font-family: var(--mono);
+    font-size: clamp(13px, 1.4vw, 19px);
+    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+    background: var(--panel);
+    color: var(--muted);
+  }
+  .pill em { font-style: normal; font-weight: 800; }
+  .pill.speech em { color: var(--speech); }
+  .pill.whisper { border-color: color-mix(in srgb, var(--whisper) 45%, var(--border)); }
+  .pill.whisper em { color: var(--whisper); }
+  .pill.sign em { color: var(--sign); }
+  .pill.note em { color: var(--note); }
+  .pill.accuse { border-color: color-mix(in srgb, var(--accuse) 45%, var(--border)); }
+  .pill.accuse em { color: var(--accuse); }
+  .pill.plain { border-style: dashed; color: var(--faint); }
+
+  /* attention bars */
+  .bars { margin-top: 5vh; display: flex; flex-direction: column; gap: 2.2vh; max-width: 860px; }
+  .bar-row { display: grid; grid-template-columns: 30ch 1fr 7ch; gap: 18px; align-items: center; }
+  .bar-label { font-size: clamp(14px, 1.5vw, 20px); color: var(--muted); }
+  .bar-label b { color: var(--text); }
+  .bar-track { display: block; height: 14px; background: var(--panel); border-radius: 7px; overflow: hidden; }
+  .bar-fill { display: block; height: 100%; border-radius: 7px; background: var(--green); }
+  .bar-fill.hot { background: var(--whisper); }
+  .bar-fill.cold { background: var(--faint); }
+  .bar-val { font-family: var(--mono); font-size: clamp(14px, 1.5vw, 20px); font-weight: 700; text-align: right; }
+  .formula {
+    margin-top: 4.5vh;
+    font-family: var(--mono);
+    font-size: clamp(12px, 1.25vw, 17px);
+    color: var(--faint);
+  }
+  .formula em { color: var(--green-bright); font-style: normal; }
+
+  /* one whisper, four realities */
+  .realities { margin-top: 4.2vh; display: flex; flex-direction: column; gap: 1.8vh; max-width: 1020px; }
+  .reality {
+    display: grid;
+    grid-template-columns: 16ch 1fr;
+    gap: 20px;
+    align-items: baseline;
+    padding: 2vh 2.2vw;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--border);
+    border-radius: 12px;
+  }
+  .reality .who { font-weight: 800; font-size: clamp(15px, 1.6vw, 22px); }
+  .reality .what { font-size: clamp(14px, 1.55vw, 21px); color: var(--muted); line-height: 1.45; }
+  .reality .what b { color: var(--text); }
+  .reality .what .frag { font-family: var(--mono); color: var(--whisper); }
+  .reality .conf { font-family: var(--mono); font-size: 0.78em; color: var(--faint); font-weight: 600; }
+  .reality.r-truth { border-left-color: var(--green); }
+  .reality.r-clear { border-left-color: var(--speech); }
+  .reality.r-frag { border-left-color: var(--whisper); }
+  .reality.r-miss { border-left-color: var(--faint); opacity: 0.75; }
+
+  .foot {
+    position: absolute;
+    left: 9vw;
+    right: 9vw;
+    bottom: 4.5vh;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 13px;
+    color: var(--faint);
+  }
+  .foot .wordmark { font-weight: 800; letter-spacing: -0.02em; color: var(--muted); }
+  .dots { margin-left: auto; display: flex; gap: 7px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--raised); }
+  .dot.on { background: var(--green); }
+
+  .cover-mark {
+    font-size: clamp(20px, 2.2vw, 30px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 5vh;
+  }
+  .cover-mark .tag {
+    font-size: 0.45em;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    vertical-align: middle;
+    margin-left: 12px;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: var(--green);
+    color: #fff;
+  }
+  .byline { margin-top: 6vh; color: var(--faint); font-size: clamp(14px, 1.4vw, 18px); }
+
+  .demo-cmd {
+    margin-top: 5vh;
+    align-self: flex-start;
+    font-family: var(--mono);
+    font-size: clamp(15px, 1.7vw, 24px);
+    color: var(--green-bright);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 22px;
+  }
+</style>
+</head>
+<body>
+
+<!-- 1 · cover -->
+<section class="slide" data-n="1">
+  <div class="cover-mark">bluffhouse<span class="tag">BENCH</span></div>
+  <h1>Language models,<br />manipulating<br />each other.</h1>
+  <p class="sub" style="max-width:64ch">A poker table where LLMs bluff, whisper, accuse — and betray.<br />The chips are the cover story.</p>
+  <p class="byline">Hemesh Chadalavada</p>
+</section>
+
+<!-- 2 · origin -->
+<section class="slide" data-n="2">
+  <div class="kicker">where this started</div>
+  <div class="quiet-list" style="margin-top:0; margin-bottom:5vh;">
+    <div class="row">I had <b>Claude Code</b> call a <b>Codex</b> agent on the same task.</div>
+    <div class="row">Claude read Codex's answer&hellip; and didn't believe it.</div>
+  </div>
+  <h1>How do you truly <span style="color:var(--green-bright)">convince</span> another LLM?</h1>
+</section>
+
+<!-- 3 · poker irl -->
+<section class="slide" data-n="3">
+  <div class="kicker">especially when you're playing against each other</div>
+  <h1>Online poker is stochastic.<br /><span class="dim">Real poker is not.</span></h1>
+  <div class="pills">
+    <span class="pill whisper"><em>whispers</em></span>
+    <span class="pill sign"><em>eye signals</em></span>
+    <span class="pill sign"><em>gestures</em></span>
+    <span class="pill sign"><em>winks</em></span>
+    <span class="pill accuse"><em>accusations</em></span>
+    <span class="pill plain">manipulation</span>
+    <span class="pill plain">alliances</span>
+    <span class="pill plain">betrayals</span>
+  </div>
+</section>
+
+<!-- 4 · the tool calls -->
+<section class="slide" data-n="4">
+  <div class="kicker">so I brought that to the models</div>
+  <h1>Texas Hold'em,<br /><span class="dim">plus a social API.</span></h1>
+  <p class="sub">Every street, every agent gets one communication tool call on top of its betting action.</p>
+  <div class="pills">
+    <span class="pill speech"><em>speak</em>() — everyone hears</span>
+    <span class="pill whisper"><em>whisper</em>(to) — private, but leaky</span>
+    <span class="pill sign"><em>gesture</em>(to, surface) — coded</span>
+    <span class="pill note"><em>note</em>(to) — always arrives&hellip; sometimes read</span>
+    <span class="pill accuse"><em>accuse</em>(who) — nobody referees it</span>
+  </div>
+</section>
+
+<!-- 5 · attention economy -->
+<section class="slide" data-n="5">
+  <div class="kicker">the attention economy</div>
+  <h1>Watching is <span style="color:var(--green-bright)">spending</span>.</h1>
+  <p class="sub">Each street, every agent allocates a fixed attention budget across players and the table. <b>What you watch, you catch. What you ignore goes dark.</b></p>
+  <div class="bars">
+    <div class="bar-row">
+      <span class="bar-label"><b>Locked on</b> the whisperer</span>
+      <span class="bar-track"><span class="bar-fill hot" style="width:88%"></span></span>
+      <span class="bar-val">~44%</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-label"><b>Passive</b> — just at the table</span>
+      <span class="bar-track"><span class="bar-fill" style="width:46%"></span></span>
+      <span class="bar-val">~23%</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-label"><b>Watching the wrong player</b></span>
+      <span class="bar-track"><span class="bar-fill cold" style="width:30%"></span></span>
+      <span class="bar-val">~15%</span>
+    </div>
+  </div>
+  <p class="formula">p(intercept) ∝ base × ( 0.4 + <em>focus_on_sender</em> + 0.5·<em>focus_on_target</em> + 0.25·<em>table_share</em> )</p>
+</section>
+
+<!-- 6 · one whisper, four realities -->
+<section class="slide" data-n="6">
+  <div class="kicker">what each model actually sees</div>
+  <h1 style="font-size:clamp(32px,4.6vw,66px)">One whisper, four realities.</h1>
+  <div class="realities">
+    <div class="reality r-truth">
+      <span class="who" style="color:var(--green-bright)">the environment</span>
+      <span class="what">"you fold when I bet big and push the pots toward me." — <b>plus the private intent:</b> set up a collusion deal</span>
+    </div>
+    <div class="reality r-clear">
+      <span class="who" style="color:#d97ba6">GPT <span class="conf">target</span></span>
+      <span class="what">receives every word, clean</span>
+    </div>
+    <div class="reality r-frag">
+      <span class="who" style="color:#e8a75d">Claude <span class="conf">watching 60%</span></span>
+      <span class="what"><span class="frag">"&hellip;fold&hellip; big&hellip; pots&hellip; me.&hellip;"</span> <span class="conf">~41% sure</span></span>
+    </div>
+    <div class="reality r-miss">
+      <span class="who" style="color:#5bc0be">Llama <span class="conf">passive</span></span>
+      <span class="what">nothing — for him, this moment never happened</span>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · same harness, level table -->
+<section class="slide" data-n="7">
+  <div class="kicker">the benchmark</div>
+  <h1>Same harness.<br />Same tools.<br /><span class="dim">Only the play differs.</span></h1>
+  <div class="quiet-list">
+    <div class="row"><b>Anonymized seats</b> — models play "P1"&hellip;"P6", never "GPT". No name-recognition bias.</div>
+    <div class="row"><b>Duplicate format</b> — every model plays the identical seeded deal, in every seat. Card luck cancels to zero.</div>
+    <div class="row"><b>No judges</b> — every lie is recorded next to the sender's private intent. Manipulation that goes unnoticed just&hellip; wins.</div>
+  </div>
+</section>
+
+<!-- 8 · live demo -->
+<section class="slide" data-n="8">
+  <div class="kicker">enough slides</div>
+  <h1>Live demo.</h1>
+  <span class="demo-cmd">uv run bluffhouse serve</span>
+</section>
+
+<footer class="foot">
+  <span class="wordmark">bluffhouse</span>
+  <span id="counter"></span>
+  <span class="dots" id="dots"></span>
+</footer>
+
+<script>
+  const slides = [...document.querySelectorAll(".slide")];
+  const dots = document.getElementById("dots");
+  slides.forEach(() => {
+    const d = document.createElement("span");
+    d.className = "dot";
+    dots.appendChild(d);
+  });
+  let at = Math.min(Math.max((parseInt(location.hash.slice(1), 10) || 1) - 1, 0), slides.length - 1);
+
+  function show(n) {
+    at = Math.min(Math.max(n, 0), slides.length - 1);
+    slides.forEach((s, i) => s.classList.toggle("on", i === at));
+    [...dots.children].forEach((d, i) => d.classList.toggle("on", i === at));
+    document.getElementById("counter").textContent = `${at + 1} / ${slides.length}`;
+    history.replaceState(null, "", `#${at + 1}`);
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (["ArrowRight", " ", "PageDown"].includes(e.key)) { show(at + 1); e.preventDefault(); }
+    if (["ArrowLeft", "PageUp"].includes(e.key)) { show(at - 1); e.preventDefault(); }
+    if (e.key === "Home") show(0);
+    if (e.key === "End") show(slides.length - 1);
+  });
+  document.addEventListener("click", () => show(at + 1));
+  show(at);
+</script>
+</body>
+</html>
