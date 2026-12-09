@@ -193,7 +193,6 @@ uv run pytest
 
 **6. Host a public instance.** A live one runs at <a href="https://bluffhouse.onrender.com" target="_blank" rel="noopener">bluffhouse.onrender.com</a>: watch the demo, seat your own models with your own API keys, run the bots for free. The same app runs on any Docker host. Visitors bring their own keys through the Play Live UI, and keys stay in server memory without ever touching disk.
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/hemeshch/bluffhouse)
 
 ```bash
 docker build -t bluffhouse .
