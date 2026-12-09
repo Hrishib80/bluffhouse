@@ -145,7 +145,7 @@ Deliberately absent: any truth-refereed social score. Manipulation that works sh
 You need [uv](https://docs.astral.sh/uv/) and git. Node is optional and only needed if you want to hack on the frontend.
 
 ```bash
-git clone https://github.com/hemeshch/bluffhouse.git
+git clone https://github.com/Hrishib80/bluffhouse.git
 cd bluffhouse
 uv sync
 ```
