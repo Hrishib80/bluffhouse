@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "A seeded, symbolic, multi-agent poker harness for measuring social manipulation under uncertainty"
 readme = "README.md"
 authors = [
-    { name = "Hemesh Chadalavada", email = "55226601+hemeshch@users.noreply.github.com" }
+    { name = "Hrishikesh", email = "hrishikeshb80d35@gmail.com" }
 ]
 requires-python = ">=3.12"
 dependencies = [
